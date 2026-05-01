@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+node_modules
+packaging/node_modules
+coverage
+dist
+release
+supervisor
+tmp
+server/tmp
+server/data
+app/L1
+app/L2
+.env

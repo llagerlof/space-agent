@@ -56,6 +56,7 @@ This module owns:
 - prefer adding a new markdown doc over bloating the documentation skill index or an unrelated doc once a topic stops fitting cleanly
 - update `ext/skills/documentation/SKILL.md` whenever you add, remove, rename, or substantially repurpose a doc file
 - when a stable contract changes elsewhere in the repo, update the relevant source `AGENTS.md` first or alongside it, then reflect that change into this module's docs
+- when the root Docker source-checkout workflow changes, keep `README.md` and `docs/cli/commands-and-runtime-params.md` aligned about bind mounts, default `app/L1` and `app/L2` persistence, backend watch-restart scope, and any dependency-restart caveats in the same session
 - when `_core/spaces` changes widget-authoring defaults, keep `docs/app/spaces-and-widgets.md` aligned with `ext/skills/spaces/SKILL.md`, including shell-level expectations such as built-in padding, default surface color, and the default light-on-dark foreground treatment
 - when bundled onboarding or welcome demo widgets change stable data-cleanup behavior, keep `docs/app/spaces-and-widgets.md` aligned with the owning `_core/spaces` and `_core/dashboard_welcome` contracts in the same session
 - when extension-loading behavior changes, keep the matching `docs/app/` and `docs/server/` pages aligned in the same session, and update `docs/cli/` only when the change really affects CLI-managed runtime params

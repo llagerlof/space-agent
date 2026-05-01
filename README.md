@@ -117,6 +117,27 @@ node space user create admin --password "change-me-now" --full-name "Admin" --gr
 node space serve
 ```
 
+### Docker source checkout
+
+This repo also ships a source-mounted Docker workflow for cases where you want `git pull` updates to show up without rebuilding the image.
+
+```bash
+docker compose up --build
+
+# in another shell, once the container is up
+docker compose exec space-agent node space user create admin --password "change-me-now" --full-name "Admin" --groups _admin
+```
+
+Current behavior:
+
+- the repo root is bind-mounted into the container, so frontend files under `app/` and backend source under `space`, `commands/`, and `server/` come from the live checkout
+- backend code changes restart the running `node space serve` process automatically through the Docker watch helper, which watches `space`, `space.js`, `commands/`, and server-side JavaScript while ignoring mutable runtime data paths such as `server/data/`
+- frontend files are served directly from the mounted checkout, so refreshed browser requests see current `app/` content without rebuilding the image
+- user data stays in the default repo path at `./app/L2`, not in a Docker-managed data volume
+- the compose service runs as the host user by default on typical Linux setups (`1000:1000`); if your host uses different ids, start compose with `SPACE_AGENT_UID=<uid> SPACE_AGENT_GID=<gid> docker compose up --build`
+- the container uses named Docker volumes only for `node_modules` and the npm cache so dependency installs stay container-owned instead of polluting the host checkout
+- if a pull changes `package.json` or `package-lock.json`, run `docker compose restart` so the container can rerun `npm install --omit=optional`
+
 ### For development
 
 ```bash
