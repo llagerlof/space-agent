@@ -175,6 +175,7 @@ Top-level structure:
 - `space`: root CLI router that discovers command modules dynamically
 - `.github/`: repo-level automation, tagged desktop release publishing, and lightweight public assets used by the README, including hero, badge, and video thumbnail artwork
 - `.vscode/`: workspace editor settings plus the checked-in `npm run dev` debugger launch config for server-side breakpoints during local development
+- `Dockerfile`, `docker-compose.yml`, and `docker/`: source-checkout container workflow that bind-mounts the repo, keeps runtime user data in the default app tree, and keeps container-owned dependency caches separate from repo data
 - `commands/`: CLI command modules such as `serve`, `help`, `get`, `set`, `version`, and `update`
 - `app/`: browser runtime, layered customware model, shared frontend modules, and browser test surfaces
 - `server/`: thin local infrastructure runtime, with page shells, request routing, API hosting, fetch proxying, file-watch indexes, auth/session infrastructure, and Git support code
@@ -228,6 +229,7 @@ Project concepts:
 - `npm install --omit=optional` when native optional dependencies are not expected to work
 - `npm run dev` to run the local dev supervisor
 - `.vscode/launch.json` provides a `Dev Server (npm run dev)` debugger entry that launches the local dev supervisor and auto-attaches to its spawned `node space serve` child so `server/` breakpoints keep working after watcher restarts
+- `docker compose up --build` to run the source checkout inside the thin container workflow, with backend auto-restarts on `space`, `space.js`, `commands/`, and server-side code changes while container-owned dependency caches stay off the host tree, bind-mounted runtime data stays under `app/L1` and `app/L2`, and the compose service defaults to the host-style `1000:1000` user mapping unless operators override it
 - `node space serve` to run the server directly
 - `node space supervise CUSTOMWARE_PATH=<path>` to run the production-ready zero-downtime auto-update supervisor for source checkouts
 - `npm run install:packaging` to install packaging-only dependencies

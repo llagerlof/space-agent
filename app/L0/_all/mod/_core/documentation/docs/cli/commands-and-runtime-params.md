@@ -5,6 +5,10 @@ This doc covers the CLI entry surface and the runtime-parameter system.
 ## Primary Sources
 
 - `AGENTS.md`
+- `Dockerfile`
+- `docker-compose.yml`
+- `docker/entrypoint.sh`
+- `docker/watch-serve.mjs`
 - `.vscode/launch.json`
 - `README.md`
 - `package.json`
@@ -73,6 +77,22 @@ Current behavior:
 - restarts the child `node space serve` process after a short debounce when those watched sources change
 - leaves the watcher process alive when the child exits so the next file change can restart the server again
 - has a checked-in VS Code launch entry at `.vscode/launch.json` named `Dev Server (npm run dev)`; that launch config starts the same watcher and auto-attaches to spawned child Node processes so breakpoints in `server/` code still bind after auto-restarts
+
+## Docker Source-Checkout Runtime
+
+The root Docker workflow is a live source-checkout runtime, not a packaged-image deployment of the app tree.
+
+Current behavior:
+
+- builds a thin Node image from the root `Dockerfile` without copying the source checkout into the image
+- bind-mounts the repo root into `/workspace` through `docker-compose.yml`
+- keeps writable runtime state in the default repo paths under `app/L1` and `app/L2` by launching `node space serve` with the explicit override `CUSTOMWARE_PATH=` so a stored project `.env` value cannot silently relocate container data
+- keeps user data in the bind-mounted `./app/L2` tree instead of any Docker-managed data volume
+- defaults the compose service to the host-style user mapping `${SPACE_AGENT_UID:-1000}:${SPACE_AGENT_GID:-1000}` so bind-mounted runtime writes land as the normal checkout owner on typical Linux setups, while still allowing operators with different ids to override those values explicitly
+- uses named Docker volumes only for `/workspace/node_modules` and `/home/node/.npm` so dependency installation stays container-owned
+- starts the real `node space serve` command behind `docker/watch-serve.mjs`, which snapshot-watches `space`, `space.js`, all files under `commands/`, and server-side JavaScript while explicitly ignoring mutable runtime data folders such as `server/data/` and `server/tmp/`, so backend code pulled into the mounted checkout becomes active without rebuilding the image
+- serves frontend files from the mounted `app/` tree directly, so refreshed browser requests can see frontend changes without a server restart
+- reruns `npm install --omit=optional` on container start whenever `package.json` or `package-lock.json` changed since the last container-managed install, which means dependency manifest updates after a `git pull` require `docker compose restart`, not an image rebuild
 
 ## `update`
 

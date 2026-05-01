@@ -1,0 +1,23 @@
+services:
+  space-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    user: "${SPACE_AGENT_UID:-1000}:${SPACE_AGENT_GID:-1000}"
+    ports:
+      - "3000:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      WORKERS: 1
+      NPM_CONFIG_CACHE: /home/node/.npm
+    volumes:
+      - .:/workspace
+      - space_agent_node_modules:/workspace/node_modules
+      - space_agent_npm_cache:/home/node/.npm
+    command: ["bash", "/workspace/docker/entrypoint.sh"]
+
+volumes:
+  space_agent_node_modules:
+  space_agent_npm_cache:
